@@ -1,4 +1,7 @@
-<h1>Create New Account</h1>
-<%= link_to 'Back', root_path %>
-<%= render 'form', user: @user %>
-
+<% content_for :title, 'Sign up' %>
+<div class="auth-card card">
+  <h1>Create your account</h1>
+  <p class="muted">It takes less than a minute.</p>
+  <%= render 'form', user: @user, submit_label: 'Sign up' %>
+  <p class="auth-switch">Already have an account? <%= link_to 'Log in', login_path %></p>
+</div>

@@ -1,0 +1,13 @@
+<% content_for :title, 'Messages' %>
+<% content_for :full_height, true %>
+
+<div class="chat-layout">
+  <%= render 'sidebar', partners: @partners %>
+
+  <section class="chat-main chat-placeholder">
+    <%= image_tag 'direct_message.svg', alt: '', class: 'empty-art' %>
+    <h2>Your messages</h2>
+    <p class="muted">Pick a conversation on the left, or start a new one.</p>
+    <%= link_to 'New message', users_path, class: 'btn btn-primary' %>
+  </section>
+</div>

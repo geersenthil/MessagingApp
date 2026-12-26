@@ -1,70 +1,60 @@
 class UsersController < ApplicationController
-  before_action :require_login, except: [:new, :create]
+  skip_before_action :require_login, only: [:new, :create]
   before_action :set_user, only: [:show, :edit, :update, :destroy]
-  before_action :authorized_to_modify_and_destroy, only: [:edit, :update, :destroy]
+  before_action :require_owner, only: [:edit, :update, :destroy]
 
-  def authorized_to_modify_and_destroy
-   if current_user != @user
-      redirect_to users_url, notice: "You can only edit or delete your own account."
-   end
-end
-  
-  # GET /users
   def index
-    @users = User.all
+    @users = User.where.not(id: current_user.id).order(:firstname, :lastname)
   end
 
-  # GET /users/1
   def show
   end
 
-  # GET /users/new
   def new
     @user = User.new
   end
 
-  # GET /users/1/edit
   def edit
   end
 
-  # POST /users
- def create
+  def create
     @user = User.new(user_params)
-
     if @user.save
-      log_in @user    
-      redirect_to root_url, notice: 'Account created and logged in.'
+      reset_session
+      log_in @user
+      redirect_to root_url, notice: "Welcome to Chatify, #{@user.firstname}!"
     else
-      render :new
+      render :new, status: :unprocessable_entity
     end
   end
 
-  # PATCH/PUT /users/1
   def update
-    if @user.update(user_params)
-      redirect_to @user, notice: 'User was successfully updated.'
+    attrs = user_params
+    attrs = attrs.except(:password, :password_confirmation) if attrs[:password].blank?
+    if @user.update(attrs)
+      redirect_to @user, notice: 'Profile updated.'
     else
-      render :edit
+      render :edit, status: :unprocessable_entity
     end
   end
 
-  # DELETE /users/1
-   def destroy
-    if @user == current_user
-        log_out
-    end
+  def destroy
     @user.destroy
-    redirect_to users_url, notice: 'User was successfully destroyed.'
+    log_out
+    redirect_to root_url, notice: 'Your account has been deleted.'
   end
-  private
-    # Use callbacks to share common setup or constraints between actions.
-    def set_user
-      @user = User.find(params[:id])
-    end
 
-    # Only allow a list of trusted parameters through.
-def user_params
-   params.require(:user).permit(:firstname,:lastname, :email, :password,
-                                :password_confirmation)
-end  
+  private
+
+  def set_user
+    @user = User.find(params[:id])
+  end
+
+  def require_owner
+    redirect_to users_url, alert: 'You can only edit your own account.' unless current_user == @user
+  end
+
+  def user_params
+    params.require(:user).permit(:firstname, :lastname, :email, :password, :password_confirmation)
+  end
 end

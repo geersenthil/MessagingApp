@@ -1,0 +1,16 @@
+<aside class="chat-sidebar">
+  <div class="sidebar-head">
+    <span>Direct messages</span>
+    <%= link_to '+', users_path, class: 'icon-btn', title: 'New message' %>
+  </div>
+  <nav class="sidebar-list">
+    <% partners.each do |user| %>
+      <%= link_to conversation_path(user), class: ['sidebar-item', ('active' if user == local_assigns[:current])] do %>
+        <%= avatar(user, size: 24) %> <%= user.fullname %>
+      <% end %>
+    <% end %>
+    <% if partners.empty? %>
+      <p class="sidebar-empty">No conversations yet.</p>
+    <% end %>
+  </nav>
+</aside>

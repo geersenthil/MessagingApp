@@ -1,6 +1,19 @@
-<h1 style="text-align: center; font-family: 'Georgia'">
-  CREATE A ROOM!
-</h1>
-<div align="center">
-<%= render partial: 'form' %>
+<% content_for :title, 'New room' %>
+<div class="auth-card card">
+  <h1>Create a room</h1>
+  <p class="muted">Give it a short name, like "general" or "book-club".</p>
+
+  <%= form_with model: @room, local: true, class: 'form' do |f| %>
+    <%= render 'shared/errors', record: @room %>
+    <div class="field">
+      <%= f.label :name %>
+      <div class="input-prefix">
+        <span>#</span>
+        <%= f.text_field :name, required: true, maxlength: 40, autofocus: true, autocomplete: 'off' %>
+      </div>
+    </div>
+    <%= f.submit 'Create room', class: 'btn btn-primary btn-block' %>
+  <% end %>
+
+  <p class="auth-switch"><%= link_to '← Back to rooms', rooms_path %></p>
 </div>

@@ -1,22 +1,65 @@
-<!DOCTYPE html>
-<html>
-<style>
-</style>
-<body>
-<h1 style="text-align: center; font-family: 'Georgia'">Welcome to Chatify!</h1>
-<br>
 <% if logged_in? %>
+  <section class="hero hero-compact">
+    <div>
+      <h1>Hi <%= current_user.firstname %> 👋</h1>
+      <p class="lead">Jump back into a room or pick up a conversation.</p>
+    </div>
+    <div class="hero-actions">
+      <%= link_to 'New room', new_room_path, class: 'btn btn-primary' %>
+      <%= link_to 'Find people', users_path, class: 'btn btn-secondary' %>
+    </div>
+  </section>
 
-  <h2 style="text-align: center; font-family: 'Century Gothic'"> This is a chat app that allows you to chat with other app users using the chat rooms.</h2>
-  <h2 style="text-align: center; font-family: 'Century Gothic'"> You can navigate to these chat rooms using the navigation bar above. </h2>
-  <div align="right"><%= image_tag "chatboxes.jpg" %></div>
+  <div class="grid-2">
+    <section class="card">
+      <div class="card-head">
+        <h2>Active rooms</h2>
+        <%= link_to 'All rooms →', rooms_path, class: 'link-muted' %>
+      </div>
+      <% if @rooms.any? %>
+        <ul class="list">
+          <% @rooms.each do |room| %>
+            <li><%= link_to room_path(room), class: 'list-item' do %>
+              <span class="room-hash">#</span>
+              <span class="list-title"><%= room.name %></span>
+              <span class="list-sub">active <%= time_ago_in_words(room.updated_at) %> ago</span>
+            <% end %></li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="empty-note">No rooms yet. <%= link_to 'Create the first one', new_room_path %>.</p>
+      <% end %>
+    </section>
 
-
+    <section class="card">
+      <div class="card-head">
+        <h2>Recent conversations</h2>
+        <%= link_to 'Inbox →', inbox_path, class: 'link-muted' %>
+      </div>
+      <% if @partners.any? %>
+        <ul class="list">
+          <% @partners.each do |user| %>
+            <li><%= link_to conversation_path(user), class: 'list-item' do %>
+              <%= avatar(user, size: 32) %>
+              <span class="list-title"><%= user.fullname %></span>
+            <% end %></li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="empty-note">No direct messages yet. <%= link_to 'Say hi to someone', users_path %>.</p>
+      <% end %>
+    </section>
+  </div>
 <% else %>
-  <p><%= link_to 'Login', login_path %></p>
-  <p><%= link_to 'Signup for an account', signup_path %></p>
+  <section class="landing">
+    <div class="landing-copy">
+      <h1>Chat with your people, <span class="accent">in real time.</span></h1>
+      <p class="lead">Chatify gives you public chat rooms and private direct messages. Messages show up the moment they're sent.</p>
+      <div class="hero-actions">
+        <%= link_to 'Create a free account', signup_path, class: 'btn btn-primary btn-lg' %>
+        <%= link_to 'I already have one', login_path, class: 'btn btn-secondary btn-lg' %>
+      </div>
+    </div>
+    <div class="landing-art"><%= image_tag 'network.svg', alt: '' %></div>
+  </section>
 <% end %>
-
-
-</body>
-</html>

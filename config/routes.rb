@@ -1,14 +1,19 @@
 Rails.application.routes.draw do
-  resources :private_messages
-  resources :rooms
-  resources :messages
-  get 'sessions/new'
-  get 'static_pages/home'
   root 'static_pages#home'
-    get '/signup', to: 'users#new'    
-  resources :users, except: [:new]  
-   get    '/login',  to: 'sessions#new'    
-  post   '/login',  to: 'sessions#create'    
-  get    '/logout', to: 'sessions#destroy' 
-  # For details on the DSL available within this file, see https://guides.rubyonrails.org/routing.html
+
+  get    '/signup', to: 'users#new'
+  get    '/login',  to: 'sessions#new'
+  post   '/login',  to: 'sessions#create'
+  delete '/logout', to: 'sessions#destroy'
+
+  resources :users, except: [:new]
+
+  resources :rooms, only: [:index, :new, :create, :show] do
+    resources :messages, only: [:create]
+  end
+
+  # Direct messages: /inbox lists conversations, /dm/:user_id is a thread with one person
+  get  '/inbox',       to: 'private_messages#index', as: :inbox
+  get  '/dm/:user_id', to: 'private_messages#show',  as: :conversation
+  post '/dm/:user_id', to: 'private_messages#create'
 end

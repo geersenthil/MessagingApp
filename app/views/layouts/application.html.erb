@@ -1,44 +1,36 @@
-
 <!DOCTYPE html>
-<style>
-    .foot {
-        position: fixed;
-        left: 0;
-        bottom: 0;
-        width: 100%;
-        background-color: teal;
-        color: white;
-        text-align: center;
-    }
-
-
-</style>
-<html>
+<html lang="en">
   <head>
-    <title>ChatApp</title>
+    <title><%= content_for?(:title) ? "#{yield(:title)} · Chatify" : 'Chatify' %></title>
+    <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <% if logged_in? %><meta name="current-user-id" content="<%= current_user.id %>"><% end %>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-
-    <%= stylesheet_pack_tag    'application', media: 'all' %>
-    <%= javascript_pack_tag 'application' %>
-
+    <%= action_cable_meta_tag %>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <%= stylesheet_link_tag 'application', media: 'all', 'data-turbolinks-track': 'reload' %>
+    <%= javascript_include_tag 'application', 'data-turbolinks-track': 'reload' %>
   </head>
 
-  <body >
+  <body class="<%= 'app-full' if content_for?(:full_height) %>">
+    <%= render 'shared/navigation_bar' %>
 
+    <% if flash.any? %>
+      <div class="flash-stack">
+        <% flash.each do |type, message| %>
+          <div class="flash flash-<%= type == 'alert' ? 'alert' : 'notice' %>" role="status"><%= message %></div>
+        <% end %>
+      </div>
+    <% end %>
 
-    <%= render partial: 'Shared/navigation_bar' %>
+    <main class="<%= content_for?(:full_height) ? 'main-full' : 'main' %>">
+      <%= yield %>
+    </main>
 
-   <% flash.each do |key, value| %>
-     <%= content_tag :div, value, id: "#{key}" %>
-   <% end %>
-
-   <%= yield %>
-
-   <div class = "foot">
-     <p>Created by: Geerthika Senthil</p>
-   </div>
-
+    <% unless content_for?(:full_height) %>
+      <footer class="footer">Created by Geerthika Senthil</footer>
+    <% end %>
   </body>
 </html>

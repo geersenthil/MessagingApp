@@ -1,24 +1,27 @@
+<% content_for :title, 'People' %>
+<div class="page-head">
+  <div>
+    <h1>People</h1>
+    <p class="muted">Start a private conversation with anyone on Chatify.</p>
+  </div>
+</div>
 
-<h1 style="text-align: center; font-family: 'Georgia'">Direct Message</h1>
-<h3 style="text-align: center; font-family: 'Century Gothic'">If you would like to chat with someone privately you can use direct messages!</h3>
-<body>
-<table align="center">
-  <tr>
-    <th>Member List:</th>
-
-  </tr>
-  <tbody >
-  <% @users.each do |user| %>
-    <tr>
-      <td><%= link_to user.fullname, user %></td>
-      <td><%= link_to "Send a Message", new_private_message_path(:private_message =>{:recipient_id => user.id})%></td>
-      </td>
-    </tr>
-  <% end %>
-  </tbody>
-</table>
-<div align="left"><%= image_tag "direct_message.svg" %></div>
-</body>
-
-
-
+<% if @users.any? %>
+  <div class="people-grid">
+    <% @users.each do |user| %>
+      <div class="card person">
+        <%= link_to user_path(user), class: 'person-link' do %>
+          <%= avatar(user, size: 56) %>
+          <div class="person-name"><%= user.fullname %></div>
+          <div class="person-since muted">Joined <%= user.created_at.strftime('%B %Y') %></div>
+        <% end %>
+        <%= link_to 'Message', conversation_path(user), class: 'btn btn-primary btn-sm btn-block' %>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <div class="card empty-state">
+    <%= image_tag 'direct_message.svg', alt: '', class: 'empty-art' %>
+    <p>You're the only one here so far. Invite a friend to sign up!</p>
+  </div>
+<% end %>

@@ -1,13 +1,15 @@
-<h1 style="font-family: 'Georgia'">User Profile</h1>
-<p>
-  <strong>Name:</strong>
-  <%= @user.fullname %>
-</p>
+<% content_for :title, @user.fullname %>
+<div class="card profile">
+  <%= avatar(@user, size: 96) %>
+  <h1><%= @user.fullname %></h1>
+  <p class="muted">Member since <%= @user.created_at.strftime('%B %-d, %Y') %></p>
 
-<p>
-  <strong>Email:</strong>
-  <%= @user.email %>
-</p>
-
-<%= link_to 'Home', root_path %> |
-<%= link_to 'Message', new_private_message_path(:private_message =>{:recipient_id => @user.id}) %>
+  <div class="profile-actions">
+    <% if @user == current_user %>
+      <p class="muted"><%= @user.email %></p>
+      <%= link_to 'Edit profile', edit_user_path(@user), class: 'btn btn-secondary' %>
+    <% else %>
+      <%= link_to "Message #{@user.firstname}", conversation_path(@user), class: 'btn btn-primary' %>
+    <% end %>
+  </div>
+</div>

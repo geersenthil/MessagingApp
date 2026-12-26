@@ -1,0 +1,32 @@
+<% content_for :title, @recipient.fullname %>
+<% content_for :full_height, true %>
+
+<div class="chat-layout">
+  <%= render 'sidebar', partners: (@partners.include?(@recipient) ? @partners : [@recipient] + @partners), current: @recipient %>
+
+  <section class="chat-main">
+    <header class="chat-head">
+      <%= link_to user_path(@recipient), class: 'chat-title' do %>
+        <%= avatar(@recipient, size: 32) %> <%= @recipient.fullname %>
+      <% end %>
+      <div class="muted chat-sub">Direct message</div>
+    </header>
+
+    <div class="thread" data-chat-channel="DirectChannel" data-chat-params="<%= { user_id: @recipient.id }.to_json %>">
+      <% if @messages.empty? %>
+        <div class="thread-empty">
+          <%= avatar(@recipient, size: 64) %>
+          <p>This is the start of your conversation with <strong><%= @recipient.fullname %></strong>.</p>
+        </div>
+      <% end %>
+      <% @messages.each do |message| %>
+        <%= render 'shared/message', author: message.sender, body: message.directmessage, sent_at: message.created_at %>
+      <% end %>
+    </div>
+
+    <%= form_with model: PrivateMessage.new, url: conversation_path(@recipient), local: false, class: 'composer' do |f| %>
+      <%= f.text_field :directmessage, placeholder: "Message #{@recipient.firstname}", autocomplete: 'off', maxlength: 2000, 'aria-label': 'Message' %>
+      <%= f.submit 'Send', class: 'btn btn-primary', data: { disable_with: false } %>
+    <% end %>
+  </section>
+</div>

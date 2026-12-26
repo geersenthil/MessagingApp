@@ -1,126 +1,42 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <style>
-      body {
-          margin: 0 auto;
-          max-width: 800px;
-          padding: 0 20px;
-      }
+<% content_for :title, "##{@room.name}" %>
+<% content_for :full_height, true %>
 
-      .container {
-          border: 2px solid #dedede;
-          background-color: #f1f1f1;
-          border-radius: 5px;
-          padding: 10px;
-          margin: 10px 0;
-      }
+<div class="chat-layout">
+  <aside class="chat-sidebar">
+    <div class="sidebar-head">
+      <span>Rooms</span>
+      <%= link_to '+', new_room_path, class: 'icon-btn', title: 'New room' %>
+    </div>
+    <nav class="sidebar-list">
+      <% @rooms.each do |room| %>
+        <%= link_to room_path(room), class: ['sidebar-item', ('active' if room == @room)] do %>
+          <span class="room-hash">#</span> <%= room.name %>
+        <% end %>
+      <% end %>
+    </nav>
+  </aside>
 
-      .darker {
-          border-color: #ccc;
-          background-color: #ddd;
-      }
+  <section class="chat-main">
+    <header class="chat-head">
+      <div class="chat-title"><span class="room-hash">#</span><%= @room.name %></div>
+      <div class="muted chat-sub">Public room</div>
+    </header>
 
-      .container::after {
-          content: "";
-          clear: both;
-          display: table;
-      }
-
-      .container img {
-          float: left;
-          max-width: 60px;
-          width: 100%;
-          margin-right: 20px;
-          border-radius: 50%;
-      }
-
-      .container img.right {
-          float: right;
-          margin-left: 20px;
-          margin-right:0;
-      }
-
-      .time-right {
-          float: right;
-          color: #aaa;
-      }
-
-      .time-left {
-          float: left;
-          color: #999;
-      }
-
-
-
-      .browser {
-          background: white;
-      }
-
-      .browser > h2, p {
-          margin: 4px;
-          font-size: 90%;
-      }
-
-      footer {
-          text-align: center;
-          padding: 3px;
-          background-color: teal;
-          color: white;
-      }
-      div.ex3 {
-          background-color:white;
-          width: 790px;
-          height: 310px;
-          overflow: auto;
-      }
-  </style>
-</head>
-<body>
-<div>
-
-<h1 style="text-align: center; font-family: 'Georgia'">
-  <%= @room.name %>
-</h1>
-
-
-<div class="row">
-<div class="ex3">
-      <% @messages.each do |room_message| %>
-        <% if room_message.user == current_user %>
-            <div class="container">
-             <p style="text-align: right"> <%= room_message.user.fullname %></p>
-              <p style="text-align: right"><%= room_message.chattext %></p>
-              <span class="time-right"><%= room_message.created_at %></span>
-            </div>
-       <%else %>
-          <div class="container darker">
-          <%= room_message.user.fullname %>
-          <p><%= room_message.chattext %></p>
-          <span class="time-left"><%= room_message.created_at %></span>
+    <div class="thread" data-chat-channel="RoomChannel" data-chat-params="<%= { room_id: @room.id }.to_json %>">
+      <% if @messages.empty? %>
+        <div class="thread-empty">
+          <div class="thread-empty-icon">#</div>
+          <p>This is the very beginning of <strong>#<%= @room.name %></strong>. Say something!</p>
         </div>
-        <%end %>
-
+      <% end %>
+      <% @messages.each do |message| %>
+        <%= render 'shared/message', author: message.user, body: message.chattext, sent_at: message.created_at %>
       <% end %>
     </div>
 
-  <%= simple_form_for @message, remote: true do |form| %>
-    <div class="input-group mb-3">
-      <%= form.input :chattext, as: :string,
-                     wrapper: false,
-                     label: false,
-                     input_html: {
-                       class: 'chat-input',
-                       autocomplete: 'off'
-                     } %>
-      <div class="input-group-append">
-        <%= form.submit "Send", class: 'btn btn-primary chat-input' %>
-      </div>
-    </div>
-
-    <%= form.input :room_id, as: :hidden %>
-  <% end %>
-  </div>
+    <%= form_with model: Message.new, url: room_messages_path(@room), local: false, class: 'composer' do |f| %>
+      <%= f.text_field :chattext, placeholder: "Message ##{@room.name}", autocomplete: 'off', maxlength: 2000, 'aria-label': 'Message' %>
+      <%= f.submit 'Send', class: 'btn btn-primary', data: { disable_with: false } %>
+    <% end %>
+  </section>
 </div>
-  </body>
-</html>

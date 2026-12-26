@@ -1,7 +1,4 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
-
-one:
-  chattext: MyString
-
-two:
-  chattext: MyString
+hello:
+  chattext: Hello everyone
+  room: general
+  user: ada
