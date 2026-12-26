@@ -1,23 +1,25 @@
-<html>
-<head>
-  <style>
-      body {
-          background: powderblue ;
-      }
-  </style>
-</head>
-<body>
-
-
-
-  <h1 style="text-align: center; font-family: 'Georgia'"> Let's Chat!</h1>
-
-  <h2 style="text-align: center; font-family: 'Century Gothic'">
-  You can create or join a room from the sidebar.
-</h2>
-  <div style="padding-left: 20px">
-    <%= render partial: 'rooms' %>
+<% content_for :title, 'Rooms' %>
+<div class="page-head">
+  <div>
+    <h1>Rooms</h1>
+    <p class="muted">Public rooms anyone can join. Pick one or start your own.</p>
   </div>
-      <div align="right"><%= image_tag "network.svg" %></div>
-</body>
-</html>
+  <%= link_to '+ New room', new_room_path, class: 'btn btn-primary' %>
+</div>
+
+<% if @rooms.any? %>
+  <div class="room-grid">
+    <% @rooms.each do |room| %>
+      <%= link_to room_path(room), class: 'card room-card' do %>
+        <div class="room-card-name"><span class="room-hash">#</span><%= room.name %></div>
+        <div class="muted"><%= pluralize(room.message_count, 'message') %> · active <%= time_ago_in_words(room.updated_at) %> ago</div>
+      <% end %>
+    <% end %>
+  </div>
+<% else %>
+  <div class="card empty-state">
+    <%= image_tag 'network.svg', alt: '', class: 'empty-art' %>
+    <p>No rooms yet.</p>
+    <%= link_to 'Create the first room', new_room_path, class: 'btn btn-primary' %>
+  </div>
+<% end %>

@@ -1,4 +1,12 @@
-<h1>Editing User Account</h1>
-<%= render 'form', user: @user %>
-<%= link_to 'Home', root_path %>
+<% content_for :title, 'Edit profile' %>
+<div class="auth-card card">
+  <h1>Edit profile</h1>
+  <%= render 'form', user: @user, submit_label: 'Save changes' %>
 
+  <div class="danger-zone">
+    <h2>Delete account</h2>
+    <p class="muted">This permanently removes your account and all of your messages.</p>
+    <%= button_to 'Delete my account', user_path(@user), method: :delete, class: 'btn btn-danger',
+                  data: { confirm: 'Delete your account and all your messages? This cannot be undone.' } %>
+  </div>
+</div>

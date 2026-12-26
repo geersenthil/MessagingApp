@@ -1,0 +1,10 @@
+<div class="msg" data-author-id="<%= author.id %>">
+  <%= avatar(author, size: 32) %>
+  <div class="msg-body">
+    <div class="msg-meta">
+      <span class="msg-author"><%= author.fullname %></span>
+      <time datetime="<%= sent_at.iso8601 %>" data-local><%= sent_at.strftime('%b %-d, %H:%M UTC') %></time>
+    </div>
+    <div class="bubble"><%= body %></div>
+  </div>
+</div>
